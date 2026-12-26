@@ -69,8 +69,6 @@ VM Stop Order always exists within the context of a Topology, so instead of crea
 func resourceVmStopOrderCreate(ctx context.Context, data *schema.ResourceData, i interface{}) diag.Diagnostics {
 	c := i.(*tbclient.Client)
 
-	var diags diag.Diagnostics
-
 	topologyUid := data.Get("topology_uid").(string)
 	vmStopOrder, err := c.GetVmStopOrder(topologyUid)
 	if err != nil {
@@ -89,9 +87,7 @@ func resourceVmStopOrderCreate(ctx context.Context, data *schema.ResourceData, i
 
 	data.SetId(vmStopOrder.Uid)
 
-	resourceVmStopOrderRead(ctx, data, i)
-
-	return diags
+	return resourceVmStopOrderRead(ctx, data, i)
 }
 
 func resourceVmStopOrderRead(ctx context.Context, data *schema.ResourceData, i interface{}) diag.Diagnostics {
@@ -128,6 +124,9 @@ func resourceVmStopOrderDelete(ctx context.Context, data *schema.ResourceData, i
 
 	topologyUid := data.Get("topology_uid").(string)
 	vmStopOrder, err := c.GetVmStopOrder(topologyUid)
+	if err != nil {
+		return diag.FromErr(err)
+	}
 
 	vmStopOrder.Ordered = false
 
