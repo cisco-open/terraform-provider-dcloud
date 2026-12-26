@@ -10,6 +10,8 @@ package dcloud
 
 import (
 	"context"
+	"sort"
+
 	"github.com/cisco-open/dcloud-tb-go-client/tbclient"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -271,10 +273,42 @@ func resourceVmRead(ctx context.Context, data *schema.ResourceData, i interface{
 	data.Set("advanced_settings", convertAdvancedSettings(*vm))
 	data.Set("remote_access", convertRemoteAccess(*vm))
 	data.Set("guest_automation", convertGuestAutomation(*vm))
-	data.Set("network_interfaces", convertNics(*vm))
+	nics := convertNics(*vm)
+	keepInterfaceOrder(nics, data.Get("network_interfaces").([]interface{}))
+	if err := data.Set("network_interfaces", nics); err != nil {
+		return diag.FromErr(err)
+	}
 	data.Set("dhcp_config", convertDhcpConfig(*vm))
 
 	return diags
+}
+
+// network_interfaces is a TypeList. Preserve its positions across reads even
+// when the API returns interfaces in a different order. On creation the
+// configured interfaces have names but no server-assigned UIDs yet.
+func keepInterfaceOrder(nics []map[string]interface{}, prior []interface{}) {
+	byID, byName := make(map[string]int), make(map[string]int)
+	for i, item := range prior {
+		nic := item.(map[string]interface{})
+		if uid, _ := nic["uid"].(string); uid != "" {
+			byID[uid] = i
+		} else {
+			byName[nic["name"].(string)] = i
+		}
+	}
+	position := func(nic map[string]interface{}) int {
+		if i, ok := byID[nic["uid"].(string)]; ok {
+			return i
+		}
+		if i, ok := byName[nic["name"].(string)]; ok {
+			return i
+		}
+		// Keep the alphabetical order from convertNics for new interfaces.
+		return len(prior)
+	}
+	sort.SliceStable(nics, func(i, j int) bool {
+		return position(nics[i]) < position(nics[j])
+	})
 }
 
 func resourceVmUpdate(ctx context.Context, data *schema.ResourceData, i interface{}) diag.Diagnostics {
