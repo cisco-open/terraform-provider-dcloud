@@ -47,6 +47,7 @@ func resourceVm() *schema.Resource {
 			"cpu_qty": {
 				Type:     schema.TypeInt,
 				Optional: true,
+				Computed: true,
 			},
 			"nested_hypervisor": {
 				Type:     schema.TypeBool,
@@ -60,6 +61,7 @@ func resourceVm() *schema.Resource {
 				Type:     schema.TypeList,
 				MaxItems: 1,
 				Optional: true,
+				Computed: true,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"name_in_hypervisor": {
