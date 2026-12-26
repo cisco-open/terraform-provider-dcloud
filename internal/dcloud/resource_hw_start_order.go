@@ -73,8 +73,6 @@ HW Start Order always exists within the context of a Topology, so instead of cre
 func resourceHwStartOrderCreate(ctx context.Context, data *schema.ResourceData, i interface{}) diag.Diagnostics {
 	c := i.(*tbclient.Client)
 
-	var diags diag.Diagnostics
-
 	topologyUid := data.Get("topology_uid").(string)
 	hwStartOrder, err := c.GetHwStartOrder(topologyUid)
 	if err != nil {
@@ -93,9 +91,7 @@ func resourceHwStartOrderCreate(ctx context.Context, data *schema.ResourceData, 
 
 	data.SetId(hwStartOrder.Uid)
 
-	resourceHwStartOrderRead(ctx, data, i)
-
-	return diags
+	return resourceHwStartOrderRead(ctx, data, i)
 }
 
 func resourceHwStartOrderRead(ctx context.Context, data *schema.ResourceData, i interface{}) diag.Diagnostics {
@@ -132,6 +128,9 @@ func resourceHwStartOrderDelete(ctx context.Context, data *schema.ResourceData, 
 
 	topologyUid := data.Get("topology_uid").(string)
 	hwStartOrder, err := c.GetHwStartOrder(topologyUid)
+	if err != nil {
+		return diag.FromErr(err)
+	}
 
 	hwStartOrder.Ordered = false
 

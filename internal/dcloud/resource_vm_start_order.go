@@ -73,8 +73,6 @@ VM Start Order always exists within the context of a Topology, so instead of cre
 func resourceVmStartOrderCreate(ctx context.Context, data *schema.ResourceData, i interface{}) diag.Diagnostics {
 	c := i.(*tbclient.Client)
 
-	var diags diag.Diagnostics
-
 	topologyUid := data.Get("topology_uid").(string)
 	vmStartOrder, err := c.GetVmStartOrder(topologyUid)
 	if err != nil {
@@ -93,9 +91,7 @@ func resourceVmStartOrderCreate(ctx context.Context, data *schema.ResourceData, 
 
 	data.SetId(vmStartOrder.Uid)
 
-	resourceVmStartOrderRead(ctx, data, i)
-
-	return diags
+	return resourceVmStartOrderRead(ctx, data, i)
 }
 
 func resourceVmStartOrderRead(ctx context.Context, data *schema.ResourceData, i interface{}) diag.Diagnostics {
@@ -132,6 +128,9 @@ func resourceVmStartOrderDelete(ctx context.Context, data *schema.ResourceData, 
 
 	topologyUid := data.Get("topology_uid").(string)
 	vmStartOrder, err := c.GetVmStartOrder(topologyUid)
+	if err != nil {
+		return diag.FromErr(err)
+	}
 
 	vmStartOrder.Ordered = false
 
