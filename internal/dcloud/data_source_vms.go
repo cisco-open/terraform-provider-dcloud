@@ -285,6 +285,7 @@ func convertAdvancedSettings(vm tbclient.Vm) []interface{} {
 
 		as["name_in_hypervisor"] = advancedSettings.NameInHypervisor
 		as["bios_uuid"] = advancedSettings.BiosUuid
+		as["evc_mode"] = advancedSettings.EvcMode
 		as["not_started"] = advancedSettings.NotStarted
 		as["all_disks_non_persistent"] = advancedSettings.AllDisksNonPersistent
 
